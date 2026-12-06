@@ -98,13 +98,7 @@ jobs:
           bundler-cache: true
 
       - name: Run native quality check
-        # Temporary acceptance probe: a deliberately small spec subset must fail native floors.
-        run: |
-          if test "${{ matrix.check }}" = coverage; then
-            CONVOLVER_DISABLE_SIMPLECOV=1 SPEC=spec/convolver_basic_spec.rb bundle exec rake c:coverage
-          else
-            bundle exec rake c:${{ matrix.check }}
-          fi
+        run: bundle exec rake c:${{ matrix.check }}
 
       - name: Add C coverage to job summary
         if: always() && matrix.check == 'coverage'
