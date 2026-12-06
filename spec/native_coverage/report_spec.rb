@@ -63,6 +63,13 @@ describe NativeCoverage::Report do
     expect(output.string).to include('uncommitted changes')
   end
 
+  it 'shows pending overall CI after the native job has finished', :aggregate_failures do
+    allow(github).to receive(:get).and_return(coverage_run(conclusion: nil).merge('status' => 'in_progress'))
+
+    expect(retrieve).to eq 0
+    expect(output.string).to include('Native job: success; overall CI: in_progress')
+  end
+
   it 'saves a historical report but does not certify HEAD', :aggregate_failures do
     allow(context).to receive(:head).and_return('c' * 40)
 

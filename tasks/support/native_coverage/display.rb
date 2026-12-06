@@ -11,7 +11,8 @@ module NativeCoverage
     def report(verification, directory)
       @output.puts("Tested checkout: #{verification.checkout || 'unverified'}; attempt #{@selection.attempt}")
       @output.puts('WARNING: report does not verify current HEAD') unless verification.matching
-      @output.puts("Native job: #{@selection.job['conclusion']}; overall CI: #{@selection.run['conclusion']}")
+      overall = @selection.run['conclusion'] || @selection.run['status']
+      @output.puts("Native job: #{@selection.job['conclusion']}; overall CI: #{overall}")
       manifest = verification.manifest
       identity(manifest)
       summary(directory)
