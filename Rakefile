@@ -26,6 +26,7 @@ end
 task default: %i[compile test]
 
 import 'tasks/documentation.rake'
+import 'tasks/native_coverage.rake'
 
 rebuild_and_test_native = lambda do |mode, test: true|
   tasks = %w[clean compile]
@@ -37,22 +38,6 @@ namespace :c do
   desc 'Compile the C extension with strict warnings'
   task :lint do
     rebuild_and_test_native.call('lint', test: false)
-  end
-
-  desc 'Measure C coverage while running the Ruby specs (requires GCC and gcovr)'
-  task :coverage do
-    cc = RbConfig::CONFIG.fetch('CC')
-    compiler_version = Open3.capture2e(*Shellwords.split(cc), '--version').first
-    unless compiler_version.match?(/gcc/i) && !compiler_version.match?(/clang/i)
-      abort "c:coverage requires a GCC Ruby build (current compiler: #{cc})"
-    end
-    abort 'c:coverage requires gcovr on PATH' unless system('gcovr', '--version', out: File::NULL)
-
-    rebuild_and_test_native.call('coverage')
-    FileUtils.mkdir_p('coverage/c')
-    sh 'gcovr', '--root', '.', '--filter', 'ext/convolver/', '--html-details',
-       'coverage/c/index.html', '--xml', 'coverage/c/cobertura.xml', '--txt',
-       'coverage/c/summary.txt', '--print-summary'
   end
 
   desc 'Run the Ruby specs with AddressSanitizer and UBSan (requires Linux and GCC)'

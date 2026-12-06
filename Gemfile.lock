@@ -97,6 +97,7 @@ GEM
       regexp_parser (>= 2.0)
       rubocop (~> 1.86, >= 1.86.2)
     ruby-progressbar (1.13.0)
+    rubyzip (3.7.1)
     simplecov (1.0.2)
     thor (1.5.0)
     tsort (0.2.0)
@@ -117,6 +118,7 @@ DEPENDENCIES
   rake (>= 1.9.1)
   rake-compiler (>= 0.8.3)
   rspec (>= 2.13.0)
+  rubyzip (~> 3.7)
   simplecov (~> 1.0)
   yard (>= 0.8.7.2)
 

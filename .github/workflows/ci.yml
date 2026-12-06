@@ -67,7 +67,7 @@ jobs:
 
   native-quality:
     name: Native ${{ matrix.check }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
 
     strategy:
@@ -85,7 +85,10 @@ jobs:
       - name: Install native dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes gcovr
+          sudo apt-get install --yes python3-venv
+          python3 -m venv "$RUNNER_TEMP/gcovr"
+          "$RUNNER_TEMP/gcovr/bin/pip" install 'gcovr==7.2'
+          echo "$RUNNER_TEMP/gcovr/bin" >> "$GITHUB_PATH"
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -98,19 +101,30 @@ jobs:
         run: bundle exec rake c:${{ matrix.check }}
 
       - name: Add C coverage to job summary
-        if: matrix.check == 'coverage'
+        if: always() && matrix.check == 'coverage'
         run: |
           echo '## Native C coverage' >> "$GITHUB_STEP_SUMMARY"
           echo '```text' >> "$GITHUB_STEP_SUMMARY"
-          cat coverage/c/summary.txt >> "$GITHUB_STEP_SUMMARY"
+          if test -f coverage/c/status.txt; then
+            cat coverage/c/status.txt >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'No measurement: setup or build failed before diagnostics were available.' >> "$GITHUB_STEP_SUMMARY"
+          fi
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Download the c-coverage artifact for the detailed HTML report.' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload C coverage report
-        if: matrix.check == 'coverage'
+        if: always() && matrix.check == 'coverage'
+        id: coverage-artifact
+        timeout-minutes: 2
         uses: actions/upload-artifact@v4
         with:
-          name: c-coverage
+          name: c-coverage-x86_64-attempt-${{ github.run_attempt }}
           path: coverage/c
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
+
+      - name: Link C coverage artifact
+        if: always() && steps.coverage-artifact.outputs.artifact-url != ''
+        env:
+          ARTIFACT_URL: ${{ steps.coverage-artifact.outputs.artifact-url }}
+        run: echo "[Download detailed native coverage]($ARTIFACT_URL)" >> "$GITHUB_STEP_SUMMARY"
