@@ -15,6 +15,6 @@ gem 'ncs_rubocop_conf',
 gem 'rake', '>= 1.9.1'
 gem 'rake-compiler', '>= 0.8.3'
 gem 'rspec', '>= 2.13.0'
-gem 'rubyzip', '~> 3.7', require: false
-gem 'simplecov', '~> 1.0'
+gem 'rubyzip', '~> 3.9', require: false
+gem 'simplecov', '~> 1.3.3'
 gem 'yard', '>= 0.8.7.2'
