@@ -10,7 +10,7 @@ gem 'bundler-audit', '~> 0.9', require: false
 gem 'irb', require: false
 gem 'ncs_rubocop_conf',
     github: 'neilslater/ncs_rubocop_conf',
-    tag: 'v0.3.0',
+    tag: 'v0.3.1',
     require: false
 gem 'rake', '>= 1.9.1'
 gem 'rake-compiler', '>= 0.8.3'
